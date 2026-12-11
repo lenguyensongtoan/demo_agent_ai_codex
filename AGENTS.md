@@ -20,6 +20,8 @@ This repository demonstrates an agentic software-engineering workflow for bug fi
 - `.agents/skills/`: repository-scoped reusable skills.
 - `evals/`: golden cases and evaluation criteria.
 
+For the live exercise, investigate and edit `demo/`. Use `reference-solution/` and the expected evaluation output for comparison after review.
+
 ## Engineering Rules
 
 1. Do not use `any`.
@@ -45,7 +47,7 @@ The stages are sequential handoffs, not parallel independent tasks.
 
 ## Quality Gates
 
-From `demo/`, run:
+On a fresh checkout, install dependencies with `npm ci` from `demo/`. The initial zero-revenue test failures reproduce the exercise. For each proposed fix, run both gates from that directory:
 
 ```bash
 npm test

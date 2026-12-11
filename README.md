@@ -1,194 +1,62 @@
-# Agentic Bug Fix Workflow (Codex)
+# Sửa bug TypeScript bằng Codex
 
-> Bài mẫu hoàn chỉnh cho yêu cầu xây dựng **agentic workflow** cho một tác vụ software-engineering thực tế, có đủ 4 pillars: Context, Reusable Prompt + Eval, Custom Skill, Subagents.
+Repo này minh họa cách giao một issue cho Codex, từ tái hiện lỗi đến kiểm tra bản sửa. Bài tập nằm trong `demo/`. Hàm `calculateProfit` tính đúng với bộ dữ liệu doanh thu dương, nhưng trả về `NaN` hoặc `-Infinity` cho biên lợi nhuận khi doanh thu bằng 0.
 
-## 1. Use case
+## Chạy từ một checkout mới
 
-**Automated Bug Fix Pipeline**
+Dùng Node.js 24 và npm để chạy demo. Các phiên bản Node.js được hỗ trợ nằm trong [demo/package.json](demo/package.json). Khi mở Codex, đánh dấu repo là project tin cậy để Codex nạp cấu hình của project. [Tài liệu cấu hình Codex](https://developers.openai.com/codex/config-basic)
 
-Bug dùng để demo:
-
-> Khi `revenue = 0`, `profitMargin` và `profitMarginAfter` có thể trở thành `NaN`/`Infinity` và bị hiển thị trên UI.
-
-Workflow phải tự:
-
-1. Đọc context/rules của repository.
-2. Phân tích bug và tìm root cause.
-3. Sửa code với thay đổi tối thiểu.
-4. Thêm/cập nhật test.
-5. Review diff và chạy validation.
-6. Chỉ kết thúc khi các gate đều PASS.
-
----
-
-## 2. Mapping 4 pillars
-
-| Pillar | File/Folder | Vai trò |
-|---|---|---|
-| Context file | `AGENTS.md` | Context + coding rules + quality gates for Codex |
-| Reusable prompt | `prompts/fix-bug.md` | Prompt dùng lại cho mọi bug |
-| Eval / golden case | `evals/zero-revenue/` | Kiểm tra chất lượng prompt/workflow |
-| Custom skill | `.agents/skills/react-bug-investigator/` | Năng lực điều tra bug React/TypeScript |
-| Subagents | `.codex/agents/` | Analyzer → Implementer → Reviewer |
-
----
-
-## 3. Workflow
-
-```mermaid
-flowchart TD
-    U[User issue] --> O[Main Codex agent]
-    O --> C[Read AGENTS.md]
-    C --> A[bug_analyzer subagent]
-    A --> S[react-bug-investigator skill]
-    S --> R1[Analysis report]
-    R1 --> I[implementer subagent]
-    I --> D[Code diff + tests]
-    D --> R[reviewer subagent]
-    R --> G{Quality gates pass?}
-    G -- No --> I
-    G -- Yes --> F[Final report]
-```
-
-Điểm quan trọng: output của agent trước phải trở thành input của agent sau. Đây là pipeline, không phải ba prompt rời rạc.
-
----
-
-## 4. Cấu trúc repository
-
-```text
-agentic-bug-fix-workflow/
-├── AGENTS.md
-├── README.md
-├── prompts/
-│   └── fix-bug.md
-├── .codex/agents/
-│   ├── bug-analyzer.toml
-│   ├── implementer.toml
-│   └── reviewer.toml
-├── .agents/skills/
-│   └── react-bug-investigator/
-│       └── SKILL.md
-├── evals/
-│   └── zero-revenue/
-│       ├── input.md
-│       ├── expected.md
-│       └── criteria.md
-├── demo/
-│   ├── package.json
-│   ├── tsconfig.json
-│   ├── src/calculation.ts
-│   └── tests/calculation.test.ts
-├── reference-solution/
-│   ├── src/calculation.ts
-│   └── tests/calculation.test.ts
-├── demo-script.md
-└── submission-checklist.md
-```
-
----
-
-## 5. Demo bằng Codex
-
-### Chuẩn bị
+Từ thư mục gốc của repo, chạy lần lượt:
 
 ```bash
-cd agentic-bug-fix-workflow/demo
-npm install
+cd demo
+npm ci
+npm run typecheck
 npm test
 ```
 
-Test `revenue = 0` ban đầu sẽ fail. Đây là trạng thái cố ý để demo agent sửa bug.
+Ở trạng thái ban đầu, typecheck phải đạt. Trong kết quả Vitest, ca doanh thu dương phải đạt và ca doanh thu bằng 0 phải thất bại ở phép so sánh biên lợi nhuận với 0. Nếu npm báo thiếu package hoặc Vitest không tìm thấy test, bước tái hiện chưa thành công.
 
-Sau đó mở Codex tại root project:
+## Giao issue cho Codex
+
+Từ thư mục `demo/`, chạy:
 
 ```bash
 cd ..
 codex
 ```
 
-Dùng nội dung trong `prompts/fix-bug.md`, truyền issue:
+Nhập yêu cầu sau:
 
 ```text
-When revenue is zero, profitMargin and profitMarginAfter must never return NaN or Infinity.
-Fix the bug using the repository agentic workflow.
+Dùng prompts/fix-bug.md. Giá trị của {{issue}} là nội dung evals/zero-revenue/input.md.
+Sửa lỗi trong demo/ theo quy trình ở AGENTS.md.
 ```
 
-### Kết quả mong đợi
+| Bước | Trách nhiệm | Đầu ra |
+|---|---|---|
+| `bug_analyzer` | Tái hiện lỗi, dùng skill điều tra để lần theo phép tính | Input gây lỗi, nguyên nhân, vị trí cần sửa và rủi ro |
+| `implementer` | Nhận báo cáo, sửa logic và bổ sung hoặc cập nhật regression test | Diff và test cho hành vi mong đợi |
+| `reviewer` | Đối chiếu issue, báo cáo và diff, chạy hai lệnh kiểm tra trong `demo/` | PASS hoặc FAIL kèm bằng chứng |
 
-```text
-User issue
-  ↓
-bug_analyzer
-  ↓
-Root cause: division by zero
-  ↓
-implementer
-  ↓
-Guard zero denominator + tests
-  ↓
-reviewer
-  ↓
-Tests / typecheck PASS
-  ↓
-Final report
+Khi reviewer trả FAIL, Codex chuyển các phát hiện cho implementer rồi yêu cầu review lại. Sau tối đa hai vòng sửa tiếp theo, Codex báo phần còn vướng nếu vẫn còn lỗi.
+
+## Xác nhận kết quả
+
+Từ thư mục gốc, chạy lại:
+
+```bash
+cd demo
+npm test
+npm run typecheck
 ```
 
----
+Sau khi sửa, cả hai lệnh phải thành công. Khi doanh thu bằng 0, cả hai tỷ lệ phải bằng 0 và số tiền lãi/lỗ vẫn phản ánh chi phí. Dùng [bảng chấm golden case](evals/zero-revenue/criteria.md) để đánh giá cả bản sửa và báo cáo bàn giao. [Bản giải tham khảo](reference-solution/) dành cho bước đối chiếu sau demo.
 
-## 6. Golden case
+## Tài liệu trong repo
 
-Golden case nằm trong `evals/zero-revenue/`.
-
-Một run được xem là PASS khi:
-
-- Analyzer xác định đúng root cause là chia cho 0.
-- Fix không trả `NaN` hoặc `Infinity` khi revenue bằng 0.
-- Trường hợp revenue > 0 vẫn giữ nguyên công thức.
-- Có test regression cho revenue = 0.
-- Không thay đổi code không liên quan.
-- Test và typecheck pass.
-
----
-
-## 7. Vì sao đây là agentic workflow?
-
-Không phải:
-
-```text
-Prompt → AI → Code
-```
-
-Mà là:
-
-```text
-Context
-   ↓
-Orchestrator
-   ↓
-Analyzer + Skill
-   ↓
-Structured analysis
-   ↓
-Implementer
-   ↓
-Code + Tests
-   ↓
-Reviewer
-   ↓
-Quality Gates
-   ↓
-Final Result
-```
-
-Workflow có:
-
-- **context-aware behavior**;
-- **reusable instructions**;
-- **specialized capability**;
-- **delegation**;
-- **multi-step handoff**;
-- **objective evaluation**;
-- **review loop** khi output chưa đạt.
-
-Đó là phần cần nhấn mạnh khi thuyết trình.
+- [AGENTS.md](AGENTS.md) quy định phạm vi thay đổi, thứ tự bàn giao và lệnh kiểm tra.
+- [Cấu hình subagent](.codex/agents/) khai báo vai trò và hướng dẫn riêng cho từng agent.
+- [Skill điều tra](.agents/skills/react-bug-investigator/SKILL.md) hướng dẫn tìm nơi phát sinh giá trị sai trong React/TypeScript.
+- [Prompt sửa bug](prompts/fix-bug.md) dùng lại được cho issue khác qua biến `{{issue}}`.
+- [Kịch bản demo](demo-script.md) và [checklist](submission-checklist.md) dùng khi trình diễn workflow.

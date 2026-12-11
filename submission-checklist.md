@@ -1,18 +1,10 @@
-# Submission Checklist
+# Checklist trình diễn Codex
 
-- [ ] Có context file (`CLAUDE.md`).
-- [ ] Context file chứa coding rules và quality gates thật sự được workflow dùng.
-- [ ] Có ít nhất một reusable prompt (`prompts/fix-bug.md`).
-- [ ] Prompt có input biến `{{issue}}`, không hard-code một bug duy nhất.
-- [ ] Có golden eval (`evals/zero-revenue/`).
-- [ ] Có tiêu chí PASS/FAIL rõ ràng.
-- [ ] Có custom skill (`.claude/skills/react-bug-investigator/SKILL.md`).
-- [ ] Skill có file hỗ trợ (`checklist.md`, `examples.md`).
-- [ ] Có ít nhất một subagent; bài mẫu dùng ba subagent.
-- [ ] Output analyzer được truyền cho implementer.
-- [ ] Reviewer độc lập với implementer.
-- [ ] Reviewer chạy test + typecheck.
-- [ ] Có repair loop khi reviewer FAIL.
-- [ ] Demo bắt đầu từ bug thật/failing test.
-- [ ] Demo kết thúc bằng passing test và eval 7/7.
-- [ ] Không chỉ mở file giải thích; phải chạy workflow trực tiếp.
+- [ ] Mở Codex ở thư mục gốc có `AGENTS.md` và ba vai trò trong `.codex/agents/`.
+- [ ] Từ `demo/`, chạy được `npm ci`, typecheck đạt và Vitest tái hiện lỗi doanh thu bằng 0.
+- [ ] Giao issue qua `prompts/fix-bug.md` với đầu vào từ `evals/zero-revenue/input.md`.
+- [ ] Analyzer dùng `.agents/skills/react-bug-investigator/SKILL.md` và trả báo cáo có bằng chứng.
+- [ ] Implementer nhận báo cáo, sửa logic trong `demo/` và bổ sung hoặc cập nhật regression test.
+- [ ] Reviewer độc lập nhận issue, báo cáo và diff, rồi chạy `npm test` và `npm run typecheck` từ `demo/`.
+- [ ] Nếu reviewer trả FAIL, ghi nhận phát hiện, bản sửa tiếp theo và kết quả review lại.
+- [ ] Báo cáo cuối có kết quả hai lệnh kiểm tra và đủ bằng chứng để chấm 7/7 theo `evals/zero-revenue/criteria.md`.
