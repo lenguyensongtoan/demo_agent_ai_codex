@@ -29,13 +29,7 @@ Run `codex` at the root of the demo checkout and enter this prompt.
 Use prompts/fix-bug.md with the contents of evals/zero-revenue/input.md as {{issue}}.
 ```
 
-| Handoff | What to look for |
-|---|---|
-| `bug_analyzer` investigates | The input that reproduces the failure and the first line that produces an invalid value. |
-| `implementer` receives the analysis | A change to the calculation and a regression test that checks the actual loss. |
-| `reviewer` checks the fix | Test and type-check results supporting a `PASS` or `FAIL` verdict. On failure, follow the findings back to the implementer. |
-
-For the full workflow, see the [handoff rules](AGENTS.md), [agent configurations](.codex/agents/), and [investigation skill](.agents/skills/react-bug-investigator/SKILL.md).
+To follow the handoffs or customize an agent's role, see the [guide to using the Codex agents](AGENT-GUIDE.md).
 
 ## 3. Verify the result
 
