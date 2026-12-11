@@ -19,8 +19,9 @@ describe('calculateProfit', () => {
 
   it.each([
     { purchaseAmount: 0, expensesAmount: 0, grossProfit: 0, profit: 0 },
+    { purchaseAmount: 0, expensesAmount: 50, grossProfit: 0, profit: -50 },
     { purchaseAmount: 150, expensesAmount: 50, grossProfit: -150, profit: -200 },
-  ])('returns zero margins at zero revenue with purchase amount $purchaseAmount', ({
+  ])('returns zero margins at zero revenue with purchases $purchaseAmount and expenses $expensesAmount', ({
     purchaseAmount, expensesAmount, grossProfit, profit,
   }) => {
     const result = calculateProfit({ revenue: 0, purchaseAmount, expensesAmount });
