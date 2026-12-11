@@ -19,8 +19,8 @@ export const calculateProfit = ({
   const grossProfit = revenue - purchaseAmount;
   const profit = grossProfit - expensesAmount;
 
-  const profitMargin = revenue === 0 ? 0 : (grossProfit / revenue) * 100;
-  const profitMarginAfter = revenue === 0 ? 0 : (profit / revenue) * 100;
+  const profitMargin = (grossProfit / revenue) * 100;
+  const profitMarginAfter = (profit / revenue) * 100;
 
   return {
     grossProfit,
