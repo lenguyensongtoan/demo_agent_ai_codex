@@ -37,11 +37,11 @@ For the live exercise, investigate and edit `demo/`. Use `reference-solution/` a
 
 For each bug:
 
-1. Delegate investigation to the `bug_analyzer` subagent.
-2. Give the analyzer's structured report to the `implementer` subagent.
-3. Delegate independent validation to the `reviewer` subagent.
-4. If review fails, return actionable findings to `implementer` and repeat review.
-5. Stop after at most two repair iterations and finish only when all quality gates pass.
+1. Give the issue to `bug_analyzer`. Ask for reproduction steps, the root cause with file references, a minimal fix, regression coverage and risks.
+2. Pass the issue and analysis to `implementer` to make the fix and add or update a regression test.
+3. Give the original issue, analysis and resulting diff to `reviewer`. Require an independent PASS or FAIL backed by the actual results of both quality gates.
+4. On FAIL, send the actionable findings to `implementer` and return the updated diff to `reviewer`.
+5. Allow at most two repair iterations after the first review. If the gates still fail, report the blocker. Report success only after both gates pass.
 
 The stages are sequential handoffs, not parallel independent tasks.
 

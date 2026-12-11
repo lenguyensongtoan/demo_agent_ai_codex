@@ -1,62 +1,52 @@
-# Sửa bug TypeScript bằng Codex
+# Fix a TypeScript bug with Codex
 
-Repo này minh họa cách giao một issue cho Codex, từ tái hiện lỗi đến kiểm tra bản sửa. Bài tập nằm trong `demo/`. Hàm `calculateProfit` tính đúng với bộ dữ liệu doanh thu dương, nhưng trả về `NaN` hoặc `-Infinity` cho biên lợi nhuận khi doanh thu bằng 0.
+A store records zero revenue, purchases of 150, and expenses of 50. The `calculateProfit` function correctly reports a loss of 200, but both profit margins come back as `-Infinity`. For this exercise, both margins should be zero. Follow the three agents as they investigate the failure, fix the calculation, and verify the result.
 
-## Chạy từ một checkout mới
+## 1. Reproduce the failure
 
-Dùng Node.js 24 và npm để chạy demo. Các phiên bản Node.js được hỗ trợ nằm trong [demo/package.json](demo/package.json). Khi mở Codex, đánh dấu repo là project tin cậy để Codex nạp cấu hình của project. [Tài liệu cấu hình Codex](https://developers.openai.com/codex/config-basic)
-
-Từ thư mục gốc của repo, chạy lần lượt:
+You need Git, Node.js 24, npm, and Codex. Start at the repository root. To repeat the demo after a fix, create a separate working directory at the commit that contains the bug.
 
 ```bash
-cd demo
-npm ci
-npm run typecheck
-npm test
+git worktree add --detach ../codex-demo-live 83486c1
+cd ../codex-demo-live
 ```
 
-Ở trạng thái ban đầu, typecheck phải đạt. Trong kết quả Vitest, ca doanh thu dương phải đạt và ca doanh thu bằng 0 phải thất bại ở phép so sánh biên lợi nhuận với 0. Nếu npm báo thiếu package hoặc Vitest không tìm thấy test, bước tái hiện chưa thành công.
-
-## Giao issue cho Codex
-
-Từ thư mục `demo/`, chạy:
+Install dependencies and run both checks from the root of your demo checkout.
 
 ```bash
-cd ..
-codex
+npm --prefix demo ci
+npm --prefix demo run typecheck
+npm --prefix demo test
 ```
 
-Nhập yêu cầu sau:
+At this commit, the type check passes, and Vitest reports **one passing test and three failures**. Open the failure for purchases of 150 and expenses of 50. TypeScript accepts `-Infinity` as a `number`, but the test catches the invalid margin. [Demo tests](demo/tests/calculation.test.ts)
+
+## 2. Give the issue to Codex
+
+Run `codex` at the root of the demo checkout and enter this prompt.
 
 ```text
-Dùng prompts/fix-bug.md. Giá trị của {{issue}} là nội dung evals/zero-revenue/input.md.
-Sửa lỗi trong demo/ theo quy trình ở AGENTS.md.
+Use prompts/fix-bug.md with the contents of evals/zero-revenue/input.md as {{issue}}.
 ```
 
-| Bước | Trách nhiệm | Đầu ra |
-|---|---|---|
-| `bug_analyzer` | Tái hiện lỗi, dùng skill điều tra để lần theo phép tính | Input gây lỗi, nguyên nhân, vị trí cần sửa và rủi ro |
-| `implementer` | Nhận báo cáo, sửa logic và bổ sung hoặc cập nhật regression test | Diff và test cho hành vi mong đợi |
-| `reviewer` | Đối chiếu issue, báo cáo và diff, chạy hai lệnh kiểm tra trong `demo/` | PASS hoặc FAIL kèm bằng chứng |
+| Handoff | What to look for |
+|---|---|
+| `bug_analyzer` investigates | The input that reproduces the failure and the first line that produces an invalid value. |
+| `implementer` receives the analysis | A change to the calculation and a regression test that checks the actual loss. |
+| `reviewer` checks the fix | Test and type-check results supporting a `PASS` or `FAIL` verdict. On failure, follow the findings back to the implementer. |
 
-Khi reviewer trả FAIL, Codex chuyển các phát hiện cho implementer rồi yêu cầu review lại. Sau tối đa hai vòng sửa tiếp theo, Codex báo phần còn vướng nếu vẫn còn lỗi.
+For the full workflow, see the [handoff rules](AGENTS.md), [agent configurations](.codex/agents/), and [investigation skill](.agents/skills/react-bug-investigator/SKILL.md).
 
-## Xác nhận kết quả
+## 3. Verify the result
 
-Từ thư mục gốc, chạy lại:
+When Codex finishes, run these commands from the root of the demo checkout.
 
 ```bash
-cd demo
-npm test
-npm run typecheck
+git diff -- demo/src demo/tests
+npm --prefix demo test
+npm --prefix demo run typecheck
 ```
 
-Sau khi sửa, cả hai lệnh phải thành công. Khi doanh thu bằng 0, cả hai tỷ lệ phải bằng 0 và số tiền lãi/lỗ vẫn phản ánh chi phí. Dùng [bảng chấm golden case](evals/zero-revenue/criteria.md) để đánh giá cả bản sửa và báo cáo bàn giao. [Bản giải tham khảo](reference-solution/) dành cho bước đối chiếu sau demo.
-
-## Tài liệu trong repo
-
-- [AGENTS.md](AGENTS.md) quy định phạm vi thay đổi, thứ tự bàn giao và lệnh kiểm tra.
-- [Cấu hình subagent](.codex/agents/) khai báo vai trò và hướng dẫn riêng cho từng agent.
-- [Skill điều tra](.agents/skills/react-bug-investigator/SKILL.md) hướng dẫn tìm nơi phát sinh giá trị sai trong React/TypeScript.
-- [Prompt sửa bug](prompts/fix-bug.md) dùng lại được cho issue khác qua biến `{{issue}}`.
-- [Kịch bản demo](demo-script.md) và [checklist](submission-checklist.md) dùng khi trình diễn workflow.
+- [ ] All tests and the type check pass.
+- [ ] In the opening example, the store still reports a loss of 200, and both profit margins are zero.
+- [ ] The report and diff provide evidence for all seven items in the [scoring rubric](evals/zero-revenue/criteria.md).
